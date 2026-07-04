@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💰 罐罐记账</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- ===== 未登录状态 ===== -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-logo">
+                <img src="/images/logo.png" alt="Logo" class="logo-img">
+                <h1>💰 罐罐记账</h1>
+                <p>“记账不麻烦，罐罐来帮忙”</p>
+            </div>
+            <div class="login-form">
+                <div class="login-tabs">
+                    <button class="tab-btn active" data-tab="login">登录</button>
+                    <button class="tab-btn" data-tab="register">注册</button>
+                </div>
+                <!-- 登录 -->
+                <div id="loginForm" class="tab-content active">
+                    <input type="text" id="loginUsername" placeholder="用户名" value="testuser">
+                    <input type="password" id="loginPassword" placeholder="密码" value="123456">
+                    <button class="btn-primary btn-block" onclick="handleLogin()">一 键 登 录</button>
+                    <div class="login-other">其他方式登录</div>
+                </div>
+                <!-- 注册 -->
+                <div id="registerForm" class="tab-content">
+                    <input type="text" id="regUsername" placeholder="设置用户名">
+                    <input type="password" id="regPassword" placeholder="设置密码">
+                    <input type="email" id="regEmail" placeholder="邮箱（选填）">
+                    <button class="btn-primary btn-block" onclick="handleRegister()">注 册</button>
+                </div>
+                <div id="authResult" class="result-msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 主界面（已登录） ===== -->
+    <div id="mainPage" class="page">
+        <!-- 顶部：用户信息 + 累计 -->
+        <header class="main-header">
+            <div class="header-top">
+                <div class="user-info">
+                    <img src="/images/avatar-default.png" alt="头像" class="avatar">
+                    <div>
+                        <div class="user-name" id="userName">罐罐仔</div>
+                        <div class="user-days">已相伴 <span id="userDays">5</span> 天</div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <span class="vip-badge">VIP</span>
+                    <button class="btn-logout" onclick="handleLogout()">退出</button>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <div class="stat-label">💰 累计存钱</div>
+                    <div class="stat-value" id="totalIncome">0.00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📊 月支出</div>
+                    <div class="stat-value" id="totalExpense">0.00</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">📈 月结余</div>
+                    <div class="stat-value" id="totalBalance">0.00</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 账本切换 -->
+        <div class="book-selector">
+            <span>📚 当前账本</span>
+            <select id="bookSelect" onchange="onBookChange()"></select>
+            <button class="btn-add-book" onclick="showCreateBook()">+ 新建</button>
+        </div>
+
+        <!-- 记账快捷入口 -->
+        <div class="quick-actions">
+            <button class="quick-btn" onclick="openRecordModal('EXPENSE')">💸 支出</button>
+            <button class="quick-btn" onclick="openRecordModal('INCOME')">💰 收入</button>
+        </div>
+
+        <!-- 最近流水 -->
+        <div class="tx-section">
+            <div class="section-header">
+                <span>📋 最近记账</span>
+                <span class="tx-count" id="txCount">0 笔</span>
+            </div>
+            <div id="txList">
+                <div class="empty-state">📭 还没有记账记录</div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home')">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">首页</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('stats')">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">统计</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile')">
+                <span class="nav-icon">👤</span>
+                <span class="nav-label">我的</span>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===== 统计页面 ===== -->
+    <div id="statsPage" class="page">
+        <header class="sub-header">
+            <button class="back-btn" onclick="switchTab('home')">←</button>
+            <span>📊 财务统计</span>
+            <span></span>
+        </header>
+        <div class="stats-content">
+            <div class="stats-grid">
+                <div class="stat-card"><span>总支出</span><strong id="statsTotalExpense">0.00</strong></div>
+                <div class="stat-card"><span>总收入</span><strong id="statsTotalIncome">0.00</strong></div>
+                <div class="stat-card"><span>结余</span><strong id="statsBalance">0.00</strong></div>
+                <div class="stat-card"><span>总笔数</span><strong id="statsCount">0</strong></div>
+            </div>
+            <div class="chart-section">
+                <h4>📊 分类占比</h4>
+                <div class="chart-container"><canvas id="pieChart"></canvas></div>
+                <div id="pieLegend" class="pie-legend"></div>
+            </div>
+            <div class="chart-section">
+                <h4>📈 月度趋势</h4>
+                <div class="chart-container"><canvas id="trendChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 我的页面 ===== -->
+    <div id="profilePage" class="page">
+        <header class="sub-header">
+            <span>👤 我的</span>
+            <span></span>
+        </header>
+        <div class="profile-content">
+            <div class="profile-card">
+                <img src="/images/avatar-default.png" alt="头像" class="profile-avatar">
+                <div class="profile-name" id="profileName">罐罐仔</div>
+                <div class="profile-id">已坚持记账 <span id="profileDays">5</span> 天</div>
+            </div>
+            <div class="profile-menu">
+                <div class="menu-item"><span>📒 我的账本</span><span>›</span></div>
+                <div class="menu-item"><span>📊 财务报告</span><span>›</span></div>
+                <div class="menu-item"><span>🔔 记账提醒</span><span>›</span></div>
+                <div class="menu-item"><span>⚙️ 设置</span><span>›</span></div>
+                <div class="menu-item" onclick="handleLogout()"><span style="color:#f44336;">🚪 退出登录</span><span>›</span></div>
+            </div>
+            <div class="profile-footer">罐罐记账 v1.0</div>
+        </div>
+    </div>
+
+    <!-- ===== 记账弹窗 ===== -->
+    <div id="recordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modalTitle">💸 记支出</span>
+                <button class="modal-close" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>金额</label>
+                    <input type="number" id="modalAmount" placeholder="0.00" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="modalCategory">
+                        <option value="餐饮">🍜 餐饮</option>
+                        <option value="交通">🚗 交通</option>
+                        <option value="购物">🛍️ 购物</option>
+                        <option value="娱乐">🎬 娱乐</option>
+                        <option value="工资">💼 工资</option>
+                        <option value="医疗">🏥 医疗</option>
+                        <option value="教育">📚 教育</option>
+                        <option value="人情">🎁 人情</option>
+                        <option value="日用">🧴 日用</option>
+                        <option value="其他">📌 其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注</label>
+                    <input type="text" id="modalNote" placeholder="备注信息">
+                </div>
+                <div class="form-group">
+                    <label>日期</label>
+                    <input type="date" id="modalDate">
+                </div>
+                <button class="btn-primary btn-block" onclick="submitRecord()">✅ 确认记账</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 新建账本弹窗 ===== -->
+    <div id="bookModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>📚 新建账本</span>
+                <button class="modal-close" onclick="closeBookModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>账本名称</label>
+                    <input type="text" id="newBookName" placeholder="如：家庭账本">
+                </div>
+                <button class="btn-primary btn-block" onclick="submitBook()">创建</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
